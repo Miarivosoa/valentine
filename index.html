@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notre Futur Ensemble ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+        
+        .dancing {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        /* Animation des cœurs en constellation */
+        #hearts-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .content {
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Animation d'apparition */
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Animation du bouton */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Style pour le bouton */
+        .next-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+    <canvas id="hearts-canvas"></canvas>
+    
+    <div class="content max-w-2xl mx-auto px-6 text-center">
+        <div id="slide-container" class="fade-in">
+            <!-- Les slides seront injectées ici -->
+        </div>
+        
+        <button id="next-btn" class="next-btn pulse mt-8 bg-white text-purple-600 font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-pink-50 transition-all">
+            Suivant →
+        </button>
+        
+        <div class="mt-6 text-white text-sm opacity-75" id="progress"></div>
+    </div>
+    
+    <!-- Audio (sera créé dynamiquement) -->
+    <audio id="background-audio" loop></audio>
+    
+    <script>
+        // Les étapes de notre vie future
+        const slides = [
+            {
+                title: "Je te parle de ce que je souhaite vivre avec toi...",
+                text: "Chaque grande aventure commence par un premier pas. La nôtre a commencé le jour où nos regards se sont croisés.",
+                emoji: "✨"
+            },
+            {
+                title: "Notre Premier Appartement",
+                text: "Créer notre petit nid douillet, décorer ensemble, cuisiner nos plats préférés... Un chez-nous rempli d'amour.",
+                emoji: "🏡"
+            },
+            {
+                title: "Nos Premiers Voyages",
+                text: "Je rêve de découvrir le monde à tes côtés. Maldive, Suisse, Bali... Chaque destination sera plus belle avec toi.",
+                emoji: "✈️"
+            },
+            {
+                title: "Les Petits Moments",
+                text: "Des matins paresseux, des soirées films, des fous rires sans fin... Ces instants simples qui rendent la vie extraordinaire.",
+                emoji: "☕"
+            },
+            {
+                title: "Nos Projets Ensemble",
+                text: "Construire notre futur main dans la main, réaliser nos rêves, nous soutenir dans chaque défi.",
+                emoji: "🌟"
+            },
+            {
+                title: "Notre Famille",
+                text: "Peut-être un jour, agrandir notre famille, créer de nouveaux souvenirs et transmettre tout notre amour.",
+                emoji: "👨‍👩‍👧‍👦"
+            },
+            {
+                title: "Grandir Ensemble",
+                text: "Vieillir à tes côtés, célébrer chaque anniversaire, chaque étape, toujours unis, toujours amoureux sans oublier notre ferme à la campagne à l'etranger pour assurer notre retraite.",
+                emoji: "💑"
+            },
+            {
+                title: "Pour Toujours",
+                text: "Parce que tu es ma personne, mon âme sœur, mon meilleur ami. Je t'aime aujourd'hui et pour toujours.",
+                emoji: "💕"
+            },
+            {
+                title: "Joyeuse Saint-Valentin! ❤️",
+                text: "Merci d'être toi, merci d'être dans ma vie. Tu es mon plus beau cadeau.",
+                emoji: "💝"
+            }
+        ];
+        
+        let currentSlide = 0;
+        const slideContainer = document.getElementById('slide-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progress = document.getElementById('progress');
+        
+        // Fonction pour afficher une slide
+        function showSlide(index) {
+            const slide = slides[index];
+            slideContainer.className = 'fade-in';
+            slideContainer.innerHTML = `
+                <div class="text-8xl mb-6">${slide.emoji}</div>
+                <h1 class="dancing text-5xl md:text-6xl font-bold text-white mb-6">${slide.title}</h1>
+                <p class="text-xl md:text-2xl text-white leading-relaxed">${slide.text}</p>
+            `;
+            
+            progress.textContent = `${index + 1} / ${slides.length}`;
+            
+            if (index === slides.length - 1) {
+                nextBtn.textContent = "Recommencer 🔄";
+            } else {
+                nextBtn.textContent = "Suivant →";
+            }
+        }
+        
+        // Bouton suivant
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+            } else {
+                currentSlide = 0;
+            }
+            showSlide(currentSlide);
+        });
+        
+        // Animation des cœurs en constellation
+        const canvas = document.getElementById('hearts-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        class Heart {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.3;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.beginPath();
+                
+                // Dessiner un cœur
+                const x = this.x;
+                const y = this.y;
+                const size = this.size;
+                
+                ctx.moveTo(x, y + size);
+                ctx.bezierCurveTo(x, y - size/2, x - size*2, y - size/2, x - size*2, y);
+                ctx.bezierCurveTo(x - size*2, y + size/2, x, y + size*1.5, x, y + size*2);
+                ctx.bezierCurveTo(x, y + size*1.5, x + size*2, y + size/2, x + size*2, y);
+                ctx.bezierCurveTo(x + size*2, y - size/2, x, y - size/2, x, y + size);
+                
+                ctx.fill();
+            }
+        }
+        
+        const hearts = [];
+        for (let i = 0; i < 100; i++) {
+            hearts.push(new Heart());
+        }
+        
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dessiner les connexions entre cœurs proches
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i < hearts.length; i++) {
+                for (let j = i + 1; j < hearts.length; j++) {
+                    const dx = hearts[i].x - hearts[j].x;
+                    const dy = hearts[i].y - hearts[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(hearts[i].x, hearts[i].y);
+                        ctx.lineTo(hearts[j].x, hearts[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            hearts.forEach(heart => {
+                heart.update();
+                heart.draw();
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Redimensionner le canvas
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        // Démarrer l'animation
+        animate();
+        showSlide(0);
+        
+        // Note: Pour l'audio, vous devrez ajouter votre propre fichier audio
+        const audio = document.getElementById('background-audio');
+        audio.src = 'audio.mp3';
+        audio.volume = 0.5;
+        
+        // Démarrer l'audio au premier clic (requis par les navigateurs)
+        document.addEventListener('click', () => {
+            audio.play().catch(e => console.log('Audio autoplay bloqué'));
+        }, { once: true });
+    </script>
+</body>
+</html>
